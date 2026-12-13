@@ -374,7 +374,7 @@ class VideoWindow:
         filename = filedialog.asksaveasfilename(
             defaultextension=".mp4",
             filetypes=[("MP4 files", "*.mp4"), ("AVI files", "*.avi")],
-            initialname=default_filename
+            initialfile=default_filename
         )
         
         if not filename:
@@ -449,7 +449,7 @@ class VideoWindow:
         filename = filedialog.asksaveasfilename(
             defaultextension=".jpg",
             filetypes=[("JPEG files", "*.jpg"), ("PNG files", "*.png")],
-            initialname=default_filename
+            initialfile=default_filename
         )
         
         if filename:
