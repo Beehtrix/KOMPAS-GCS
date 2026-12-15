@@ -407,9 +407,11 @@ Start the listener threads and return the drone, so it can be chained.
 ##### stop() -> None
 Stop the threads and close the sockets.
 
-##### link_up
-Fault-injection attribute. Set it to `False` to simulate a lost link; commands are then dropped and no
-telemetry is sent.
+##### Fault injection
+- `set_link(up: bool)`: simulate losing (`False`) or regaining (`True`) the radio link. While it's down,
+  commands are dropped and no telemetry is sent. This is what the GUI's **Cut link** button calls.
+- `set_battery(percent: float)`: jump the battery to a level, as the **Battery 15%** button does.
+- `drop_commands`: set to `True` for a one-way link: telemetry keeps flowing but commands don't arrive.
 
 ## Utility Functions
 
