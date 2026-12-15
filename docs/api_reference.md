@@ -394,7 +394,7 @@ Attributes and helpers: `failures`, `warnings`, `cleared` (no failures) and `sum
 ### SimulatedDrone
 **File:** `src/simulator/sim_drone.py`
 
-A MAVLink-style fake drone for `python main.py --sim` and `python run_simulator.py`. No hardware needed.
+A Tello-SDK-style fake drone (UDP text commands and state lines, the protocol `DroneConnection` speaks) for `python main.py --sim` and `python run_simulator.py`. No hardware needed.
 
 ##### SimulatedDrone(...) -> SimulatedDrone
 Constructor options: `start_battery`, `bind_host`, `command_port`, `state_port`, `video_port`,
