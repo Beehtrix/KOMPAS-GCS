@@ -12,6 +12,7 @@ from typing import Optional, Dict, Any
 
 from communication.wifi_connection import DroneConnection
 from control.drone_controller import DroneController, FlightMode
+from utils.keyboard import KEY_BINDINGS, shortcut_hint
 from utils.telemetry_parser import TelemetryParser
 from utils.telemetry_logger import TelemetryLogger
 from utils.safety_manager import SafetyManager, SafetyLevel
@@ -445,6 +446,15 @@ class DroneControllerGUI:
         # ("Distance b" / "elow: 10 cm"), which is hard to read (#4).
         self.telemetry_text = scrolledtext.ScrolledText(telemetry_frame, height=8, width=80, wrap=tk.WORD)
         self.telemetry_text.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
+        # The same list the bindings come from, so the hint cannot drift (#8).
+        # wraplength keeps the emergency-stop key visible in narrow windows.
+        ttk.Label(
+            telemetry_frame,
+            text=shortcut_hint(),
+            foreground='gray',
+            wraplength=560,
+            justify=tk.LEFT,
+        ).grid(row=1, column=0, sticky=(tk.W,))
 
         telemetry_frame.columnconfigure(0, weight=1)
         telemetry_frame.rowconfigure(0, weight=1)
@@ -462,18 +472,27 @@ class DroneControllerGUI:
         log_frame.rowconfigure(0, weight=1)
 
     def setup_key_bindings(self):
-        """Setup keyboard shortcuts"""
-        self.root.bind('<KeyPress-w>', lambda e: self.move_drone('forward') if self.is_connected else None)
-        self.root.bind('<KeyPress-s>', lambda e: self.move_drone('backward') if self.is_connected else None)
-        self.root.bind('<KeyPress-a>', lambda e: self.move_drone('left') if self.is_connected else None)
-        self.root.bind('<KeyPress-d>', lambda e: self.move_drone('right') if self.is_connected else None)
-        self.root.bind('<KeyPress-q>', lambda e: self.rotate_drone('left') if self.is_connected else None)
-        self.root.bind('<KeyPress-e>', lambda e: self.rotate_drone('right') if self.is_connected else None)
-        self.root.bind('<KeyPress-r>', lambda e: self.move_drone('up') if self.is_connected else None)
-        self.root.bind('<KeyPress-f>', lambda e: self.move_drone('down') if self.is_connected else None)
-        self.root.bind('<KeyPress-t>', lambda e: self.takeoff_drone() if self.is_connected else None)
-        self.root.bind('<KeyPress-l>', lambda e: self.land_drone() if self.is_connected else None)
-        self.root.bind('<KeyPress-space>', lambda e: self.emergency_stop())
+        """Bind the shortcuts listed in utils.keyboard, so the help text cannot drift."""
+        actions = {
+            'forward': lambda: self.move_drone('forward'),
+            'backward': lambda: self.move_drone('backward'),
+            'left': lambda: self.move_drone('left'),
+            'right': lambda: self.move_drone('right'),
+            'rotate-left': lambda: self.rotate_drone('left'),
+            'rotate-right': lambda: self.rotate_drone('right'),
+            'up': lambda: self.move_drone('up'),
+            'down': lambda: self.move_drone('down'),
+            'takeoff': self.takeoff_drone,
+            'land': self.land_drone,
+            'emergency-stop': self.emergency_stop,
+        }
+        for keysym, action, _label in KEY_BINDINGS:
+            handler = actions[action]
+            if action == 'emergency-stop':
+                self.root.bind(f'<KeyPress-{keysym}>', lambda e, fn=handler: fn())
+            else:
+                # Movement only makes sense with a drone connected.
+                self.root.bind(f'<KeyPress-{keysym}>', lambda e, fn=handler: fn() if self.is_connected else None)
 
         # Focus window to receive key events
         self.root.focus_set()
